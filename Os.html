@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landscape OS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #172554, #2563eb, #38bdf8);
+    height: 100vh;
+    overflow: hidden;
+    color: white;
+}
+
+.taskbar {
+    height: 48px;
+    background: rgba(10, 15, 30, .85);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.start {
+    background: #2563eb;
+    border: none;
+    padding: 9px 17px;
+    color: white;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.clock {
+    font-size: 14px;
+}
+
+.desktop {
+    position: absolute;
+    inset: 48px 0 0;
+    padding: 20px;
+}
+
+.icons {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 85px;
+}
+
+.icon {
+    cursor: pointer;
+    text-align: center;
+    padding: 10px 3px;
+    border-radius: 8px;
+}
+
+.icon:hover {
+    background: rgba(255,255,255,.2);
+}
+
+.icon span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 6px;
+}
+
+.window {
+    position: absolute;
+    top: 90px;
+    left: 180px;
+    width: 430px;
+    height: 300px;
+    background: #f8fafc;
+    color: #111827;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px #0005;
+    resize: both;
+    min-width: 230px;
+    min-height: 150px;
+}
+
+.titlebar {
+    height: 42px;
+    background: #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 12px;
+    cursor: move;
+}
+
+.controls button {
+    border: none;
+    padding: 6px 9px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.close {
+    background: #ef4444;
+    color: white;
+}
+
+.minimize {
+    background: #facc15;
+}
+
+.maximize {
+    background: #22c55e;
+}
+
+.content {
+    padding: 18px;
+    height: calc(100% - 42px);
+    overflow: auto;
+}
+
+.content button {
+    padding: 9px 14px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.start-menu {
+    display: none;
+    position: absolute;
+    bottom: 55px;
+    left: 10px;
+    background: #111827;
+    padding: 15px;
+    border-radius: 12px;
+    width: 220px;
+    z-index: 2000;
+}
+
+.start-menu button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 4px 0;
+    cursor: pointer;
+}
+
+@media (orientation: portrait) {
+    .desktop::after {
+        content: "Rotate your device to landscape mode";
+        position: fixed;
+        inset: 48px 0 0;
+        background: #111827;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        z-index: 3000;
+        text-align: center;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="taskbar">
+    <button class="start" onclick="toggleMenu()">OS Menu</button>
+    <div>Landscape OS</div>
+    <div class="clock" id="clock"></div>
+</div>
+
+<div class="desktop">
+
+<div class="icons">
+    <div class="icon" onclick="openApp('File Manager')">
+        <span>📁</span>Files
+    </div>
+
+    <div class="icon" onclick="openApp('Music Player')">
+        <span>🎵</span>Music
+    </div>
+
+    <div class="icon" onclick="openApp('Settings')">
+        <span>⚙️</span>Settings
+    </div>
+
+    <div class="icon" onclick="openApp('Calculator')">
+        <span>🔢</span>Calculator
+    </div>
+</div>
+
+</div>
+
+<div class="start-menu" id="menu">
+    <h3>Applications</h3>
+    <button onclick="openApp('File Manager')">📁 File Manager</button>
+    <button onclick="openApp('Music Player')">🎵 Music Player</button>
+    <button onclick="openApp('Settings')">⚙️ Settings</button>
+    <button onclick="openApp('Calculator')">🔢 Calculator</button>
+</div>
+
+<script>
+let zIndex = 10;
+
+function updateClock() {
+    document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString();
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function toggleMenu() {
+    const menu = document.getElementById("menu");
+    menu.style.display =
+        menu.style.display === "block" ? "none" : "block";
+}
+
+function openApp(name) {
+
+    const win = document.createElement("div");
+    win.className = "window";
+    win.style.left = (120 + Math.random() * 180) + "px";
+    win.style.top = (90 + Math.random() * 100) + "px";
+    win.style.zIndex = ++zIndex;
+
+    let content = "";
+
+    if (name === "File Manager") {
+        content = `
+            <h2>File Manager</h2>
+            <p>My Files</p>
+            <p>📁 Documents</p>
+            <p>📁 Pictures</p>
+            <p>📁 Downloads</p>
+            <p>🎵 Music</p>
+        `;
+    }
+
+    else if (name === "Music Player") {
+        content = `
+            <h2>Music Player</h2>
+            <input type="file" accept="audio/*" id="audioFile">
+            <audio controls id="audio" style="width:100%"></audio>
+            <script>
+            document.getElementById("audioFile")
+            .addEventListener("change", function() {
+                document.getElementById("audio").src =
+                URL.createObjectURL(this.files[0]);
+            });
+            <\/script>
+        `;
+    }
+
+    else if (name === "Settings") {
+        content = `
+            <h2>Settings</h2>
+            <p>Change Desktop Wallpaper</p>
+            <input type="color" onchange="
+                document.body.style.background = this.value;
+            ">
+            <p>Landscape OS Settings</p>
+        `;
+    }
+
+    else if (name === "Calculator") {
+        content = `
+            <h2>Calculator</h2>
+            <input id="calcInput" placeholder="Enter calculation">
+            <button onclick="
+                try {
+                    document.getElementById('calcResult').textContent =
+                    Function('return (' +
+                    document.getElementById('calcInput').value +
+                    ')')();
+                } catch(e) {
+                    document.getElementById('calcResult').textContent =
+                    'Invalid calculation';
+                }
+            ">Calculate</button>
+            <p id="calcResult">Result:</p>
+        `;
+    }
+
+    win.innerHTML = `
+        <div class="titlebar">
+            <strong>${name}</strong>
+            <div class="controls">
+                <button class="minimize">−</button>
+                <button class="maximize">□</button>
+                <button class="close">×</button>
+            </div>
+        </div>
+        <div class="content">${content}</div>
+    `;
+
+    document.body.appendChild(win);
+
+    win.addEventListener("mousedown", () => {
+        win.style.zIndex = ++zIndex;
+    });
+
+    const bar = win.querySelector(".titlebar");
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    bar.addEventListener("mousedown", e => {
+        if (e.target.tagName === "BUTTON") return;
+
+        dragging = true;
+        offsetX = e.clientX - win.offsetLeft;
+        offsetY = e.clientY - win.offsetTop;
+        win.style.zIndex = ++zIndex;
+    });
+
+    document.addEventListener("mousemove", e => {
+        if (!dragging) return;
+
+        win.style.left = (e.clientX - offsetX) + "px";
+        win.style.top = (e.clientY - offsetY) + "px";
+    });
+
+    document.addEventListener("mouseup", () => {
+        dragging = false;
+    });
+
+    win.querySelector(".close").onclick = () => win.remove();
+
+    win.querySelector(".minimize").onclick = () => {
+        win.style.display = "none";
+
+        const restore = document.createElement("button");
+        restore.textContent = name;
+        restore.style.cssText =
+            "position:absolute;bottom:8px;left:150px;z-index:1100";
+
+        document.body.appendChild(restore);
+
+        restore.onclick = () => {
+            win.style.display = "block";
+            restore.remove();
+        };
+    };
+
+    let maximized = false;
+    let previous = {};
+
+    win.querySelector(".maximize").onclick = () => {
+        if (!maximized) {
+            previous = {
+                left: win.style.left,
+                top: win.style.top,
+                width: win.style.width,
+                height: win.style.height
+            };
+
+            win.style.left = "95px";
+            win.style.top = "55px";
+            win.style.width = "calc(100vw - 110px)";
+            win.style.height = "calc(100vh - 70px)";
+        } else {
+            Object.assign(win.style, previous);
+        }
+
+        maximized = !maximized;
+    };
+}
+</script>
+
+</body>
+</html>
